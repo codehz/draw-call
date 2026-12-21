@@ -25,7 +25,7 @@ bun install @codehz/draw-call
 ### 浏览器环境
 
 ```typescript
-import { createCanvas, Box, Text } from "@codehz/draw-call";
+import { Box, createCanvas, Text } from "@codehz/draw-call";
 
 // 获取 canvas 元素
 const canvasEl = document.getElementById("canvas") as HTMLCanvasElement;
@@ -59,7 +59,7 @@ canvas.render(
 ### Node.js 环境
 
 ```typescript
-import { createCanvas, Box, Text } from "@codehz/draw-call";
+import { Box, createCanvas, Text } from "@codehz/draw-call";
 import { createNodeCanvas } from "@codehz/draw-call/node";
 
 // 创建 Canvas 实例

@@ -1,2 +1,26 @@
 [serve.static]
 plugins = ["./preload.ts"]
+
+[fmt]
+printWidth = 120
+tabWidth = 2
+useTabs = false
+semi = true
+singleQuote = false
+trailingComma = "es5"
+bracketSpacing = true
+arrowParens = "always"
+sortImports = true
+sortPackageJson = false
+
+[lint]
+quiet = true
+ignorePatterns = ["dist/**", "node_modules/**", "coverage/**"]
+
+[lint.globals]
+Bun = "readonly"
+
+[lint.rules]
+"no-unused-vars" = ["warn", { argsIgnorePattern = "^_" }]
+"no-unused-private-class-members" = "error"
+"@typescript-eslint/consistent-type-imports" = "error"

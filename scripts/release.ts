@@ -1,63 +1,68 @@
-import { readFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { join } from "node:path";
 
-import { build } from "tsdown";
+import type { BunPlugin } from "bun";
+
+import browserCompat from "../preload";
+
+const root = join(import.meta.dir, "..");
+const distDir = join(root, "dist");
+
+type TargetConfig = {
+  name: "browser" | "node";
+  target: "browser" | "node";
+  plugins?: BunPlugin[];
+  external?: string[];
+};
+
+async function buildTarget({ name, target, plugins = [], external = [] }: TargetConfig) {
+  const outdir = join(distDir, name);
+  const formats = [
+    { format: "esm", entry: name === "browser" ? "index.js" : "index.mjs" },
+    { format: "cjs", entry: "index.cjs" },
+  ] as const;
+
+  for (const { format, entry } of formats) {
+    const result = await Bun.build({
+      entrypoints: [join(root, "src/index.ts")],
+      outdir,
+      target,
+      format,
+      naming: { entry },
+      dts: true,
+      plugins,
+      external,
+      throw: false,
+    });
+
+    for (const output of result.outputs) {
+      if (output.kind === "aot-source") {
+        await rm(output.path, { force: true });
+      }
+    }
+
+    if (!result.success) {
+      for (const log of result.logs) {
+        console.error(`[${name}/${format}] ${log.level}: ${log.message}`);
+      }
+      process.exit(1);
+    }
+
+    console.log(`[${name}/${format}] ${entry} -> ${outdir}`);
+  }
+}
 
 console.log("Starting build process...");
 
-// 步骤 1: 使用 tsdown 编程 API 完成打包
-// 为浏览器环境打包（将 process.versions.node 替换为 undefined，消除 Node.js 代码）
+await rm(distDir, { recursive: true, force: true });
+
 console.log("\n[1/2] Building for browser environment...");
-const browserBundles = await build({
-  entry: {
-    index: "src/index.ts",
-  },
-  platform: "browser",
-  format: ["esm", "cjs"],
-  dts: true,
-  clean: true,
-  treeshake: true,
-  hash: false,
-  shims: false,
-  deps: {
-    onlyBundle: false,
-  },
-  plugins: [
-    {
-      name: "replace-napi-rs-canvas",
-      load(id) {
-        if (id === join(import.meta.dir, "../src/compat/index.ts")) {
-          return readFileSync(join(import.meta.dir, "../src/compat/browser.ts"), "utf-8");
-        }
-      },
-    },
-  ],
-  outDir: "dist/browser",
-});
+await buildTarget({ name: "browser", target: "browser", plugins: [browserCompat] });
 
-console.log(`Generated ${browserBundles.length} browser bundle(s)`);
-
-// 为 Node.js/Bun 环境打包（保留 process.versions.node）
 console.log("\n[2/2] Building for Node.js/Bun environment...");
-const nodeBundles = await build({
-  entry: {
-    index: "src/index.ts",
-  },
-  format: ["esm", "cjs"],
-  dts: true,
-  clean: false, // 不清除目录，追加到 dist
-  treeshake: true,
-  hash: false,
-  deps: {
-    neverBundle: ["@napi-rs/canvas"],
-  },
-  outDir: "dist/node",
-});
+await buildTarget({ name: "node", target: "node", external: ["@napi-rs/canvas"] });
 
-console.log(`Generated ${nodeBundles.length} Node.js/Bun bundle(s)`);
 console.log("\nBuild completed!");
-
 console.log("\nBuild outputs:");
 console.log("  - dist/browser/ (for browser environments)");
 console.log("  - dist/node/ (for Node.js/Bun environments)");
-process.exit(0);

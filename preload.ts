@@ -1,4 +1,4 @@
-import { fileURLToPath, type BunPlugin } from "bun";
+import { type BunPlugin, fileURLToPath } from "bun";
 
 export default {
   name: "resolve-compat",

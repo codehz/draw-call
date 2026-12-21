@@ -100,7 +100,7 @@ bun test
 测试文件使用 `*.test.ts` 命名，使用 Bun 内置的测试框架：
 
 ```ts
-import { test, expect } from "bun:test";
+import { expect, test } from "bun:test";
 
 test("hello world", () => {
   expect(1).toBe(1);
@@ -109,23 +109,28 @@ test("hello world", () => {
 
 ### 代码检查和格式化
 
+Lint、格式化与类型检查使用 Bun 内置命令，配置位于 `bunfig.toml` 的 `[lint]` 与 `[fmt]` 段：
+
 ```bash
 # 检查代码
-bun run lint
+bun lint
 
 # 自动修复
-bun run lint:fix
+bun lint --fix
 
 # 格式化代码
-bun run format
+bun fmt
+
+# 类型检查
+bun check
 ```
 
 ### Git Hooks
 
-项目使用 Husky 和 lint-staged，在提交前自动运行：
+项目使用 Husky，在提交前自动运行：
 
-- Oxfmt 格式化
-- Oxlint 检查和修复
+- `bun lint --staged --fix` 检查和修复暂存文件
+- `bun fmt --staged` 格式化暂存文件
 
 ### 构建和发布
 
@@ -136,9 +141,9 @@ bun run release
 
 发布流程：
 
-1. 使用 tsdown 构建项目
-2. 复制 package.json、README.md、LICENSE 到 dist/
-3. 运行 release-rewrite.ts 脚本处理发布配置
+1. 使用 `Bun.build` 分别构建浏览器与 Node.js/Bun 目标（ESM 和 CJS）
+2. 通过 `dts: true` 生成类型声明文件（`.d.ts` / `.d.mts` / `.d.cts`）
+3. 输出位于 `dist/browser` 与 `dist/node`
 
 ## 组件开发
 
@@ -246,8 +251,9 @@ radialGradient(options, ...stops: (string | [number, string])[])
 ### 示例
 
 ```ts
-import { test, expect } from "bun:test";
-import { Box, Text, createCanvas } from "@/index";
+import { expect, test } from "bun:test";
+
+import { Box, createCanvas, Text } from "@/index";
 
 test("Box renders correctly", () => {
   const canvas = createCanvas({ width: 100, height: 100 });

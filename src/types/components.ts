@@ -336,13 +336,7 @@ export interface CustomDrawElement extends ElementBase, CustomDrawProps {
 
 // 具有布局属性的元素类型
 export type LayoutElement =
-  | BoxElement
-  | TextElement
-  | RichTextElement
-  | ImageElement
-  | SvgElement
-  | StackElement
-  | CustomDrawElement;
+  BoxElement | TextElement | RichTextElement | ImageElement | SvgElement | StackElement | CustomDrawElement;
 
 // 所有元素类型联合
 export type Element = LayoutElement | TransformElement;

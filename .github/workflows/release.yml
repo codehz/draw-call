@@ -32,9 +32,6 @@ jobs:
       - name: Run tests
         run: bun test
 
-      - name: Install tsdown
-        run: bun add -D tsdown
-
       - name: Release (Build & Prepare)
         run: bun run release
 
