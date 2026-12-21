@@ -43,6 +43,6 @@
     "typescript": "^7.1.2"
   },
   "optionalDependencies": {
-    "@napi-rs/canvas": "^1.0.2"
+    "@napi-rs/canvas": "^1.2.1"
   }
 }
