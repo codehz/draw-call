@@ -36,7 +36,7 @@ async function buildTarget({ name, target, plugins = [], external = [] }: Target
     });
 
     for (const output of result.outputs) {
-      if (output.kind === "aot-source") {
+      if (output.kind === "aot-source" && name !== "node") {
         await rm(output.path, { force: true });
       }
     }

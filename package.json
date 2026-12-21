@@ -7,6 +7,7 @@
   "types": "./dist/node/index.d.mts",
   "exports": {
     ".": {
+      "aot": "./dist/node/index.aot.mts",
       "browser": {
         "types": "./dist/browser/index.d.ts",
         "import": "./dist/browser/index.js",
